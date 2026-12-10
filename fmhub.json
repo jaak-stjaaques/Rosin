@@ -1,0 +1,12 @@
+{
+  "what": "A synth played like a hurdy-gurdy, not sounding like one. Nothing sounds until SEL turns the crank; the wheel speeds up and coasts down. The wrist's strokes (coups) make the dog, a loose bridge under the trompette string, buzz: TIRANT, DOG, RATTLE, STROKE. 6 types and their tunings (vielle, tekerő, zanfona, lira, organistrum, modern), the open string, the keys' knock, drones on or off the wheel, cotton. Five engines (friction, phase distortion, formant, swarm, FM), a scale at the end you can switch off.",
+  "kinds": [
+    "synth",
+    "experimental"
+  ],
+  "play": "https://joakimeriksson.github.io/fm1-emu/",
+  "cheat": "https://github.com/jaak-stjaaques/Rosin/blob/main/docs/OPERATOR-MANUAL.md",
+  "image": "docs/fmhub-card.png",
+  "color": "#EC9838",
+  "sounds": "presets"
+}
