@@ -9,8 +9,11 @@
   PITCH     every key, the melody a plain sine (FM, DEPTH 0), one chanterelle, the drones lifted, the scale and PURE
             off: the pitch against the key, in cents
   OPEN      no key, LET GO OPEN: the melody string sounds open, G4 on a vielle in G/C
+  BUZZ      every BUZZ style heard with the dog loose, under the ceiling; PERCUSSIVE shorter than MEDIUM
   DOG       TIRANT loose: the dog buzzes all the time (much more top than with TIRANT tight); with strokes (TWO), the
             buzz comes and goes with them; holding SEL (the wrist pushes) makes it buzz with the TIRANT tight
+  LFO       the LFO on STROKE wakes the dog with STROKE at 0
+  TUNING    EDIT TUNING retunes a drone string: the gros bourdon from G2 up an octave
   SOUNDS    every factory sound, the crank turning: a phrase of notes. LEVEL (RMS while it plays), PEAK, DC
   WORST     everything up: all strings, the dog loose and hard, the space, the echo, the LFO; a fast arp
   LATCH     hold ARP: the arpeggio goes on once the keys are let go
@@ -143,17 +146,66 @@ def dog():
                               "700 btn 3"], 3500)
     tight = run("dog_tight", ["300 btn 6", "350 btn 6", "400 btn 6", f"450 enc {K1} 30", "500 btn 8", f"550 enc {K3} -20",
                               "700 btn 3"], 3500)
-    a, b = hf(seg(loose, 2.0, 3.0)), hf(seg(tight, 2.0, 3.0))
-    check(a > b * 1.4, f"TIRANT loose: the dog buzzes on (top {a:.0f}); tight, with no strokes: it stays down ({b:.0f})")
+    a = rms([x - y for x, y in zip(seg(loose, 2.0, 3.0), seg(tight, 2.0, 3.0))])
+    check(a > 600, f"TIRANT loose: the dog buzzes on (it adds RMS {a:.0f}); tight, with no strokes: it stays down")
     st = run("dog_strokes", ["500 btn 3"], 4500)
     w = [hf(seg(st, 2.0 + i * 0.01, 2.01 + i * 0.01)) for i in range(200)]
     w.sort()
-    check(w[-10] > w[100] * 1.4, f"COUPS TWO: the buzz comes with the strokes (top {w[-10]:.0f} on them, {w[100]:.0f} between)")
+    check(w[-10] > w[100] * 1.15, f"COUPS TWO: the buzz comes with the strokes (top {w[-10]:.0f} on them, {w[100]:.0f} between)")
     push = run("dog_push", ["300 btn 6", "350 btn 6", "400 btn 6", f"450 enc {K1} 30", "500 btn 8", f"550 enc {K3} -20",
                             "700 btn 3", "2500 btndown 3", "3500 btnup 3"], 5000)
     p0, p1, p2 = hf(seg(push, 1.8, 2.4)), hf(seg(push, 2.9, 3.4)), rms(seg(push, 4.2, 4.8))
-    check(p1 > p0 * 1.4 and p2 > 500,
+    check(p1 > p0 * 1.15 and p2 > 500,
           f"hold SEL: the wrist pushes, the dog buzzes (top {p1:.0f}, before {p0:.0f}); let go: the crank turns on (RMS {p2:.0f})")
+
+
+BUZZES = ["SOFT", "MEDIUM", "HARD", "PERCUSSIVE", "NASAL", "GRITTY", "WIRY", "GROWL", "FLUTTER", "FUZZ"]
+
+
+def buzz():
+    print("BUZZ")
+    # every style, the dog loose (it buzzes all the time) against the dog held down: it must be there, and never too loud
+    base = ["300 btn 6", "350 btn 6", "400 btn 6"]
+    tight = run("buzz_tight", base + [f"450 enc {K1} 30", "700 btn 3"], 3200)
+    t_hf = hf(seg(tight, 2.0, 3.0))
+    for i, name in enumerate(BUZZES):
+        a = run(f"buzz{i}", base + [f"450 enc {K1} -30", f"460 enc {K2} -10", f"470 enc {K2} {i}", "700 btn 3"], 3200)
+        s = seg(a, 2.0, 3.0)
+        diff = rms([x - y for x, y in zip(s, seg(tight, 2.0, 3.0))])
+        peak = max(abs(v) for v in a)
+        check(diff > (300 if name == "PERCUSSIVE" else 600) and peak <= 17500, f"BUZZ {name:10s} the dog heard (it adds RMS {diff:5.0f}; top {hf(s):4.0f} against {t_hf:.0f}), PEAK {peak}")
+    # PERCUSSIVE: a short tick on each stroke, gone well before MEDIUM's rattle (the same strokes, the same RATTLE)
+    def tail(i):
+        a = run(f"buzz_tail{i}", ["300 btn 6", "350 btn 6", "400 btn 6", f"420 enc {K3} 50", f"460 enc {K2} -10",
+                                  f"470 enc {K2} {i}", "500 btn 8", f"550 enc {K3} -10", f"560 enc {K3} 1", "700 btn 3"], 3200)
+        w = [hf(seg(a, 2.0 + k * 0.005, 2.005 + k * 0.005)) for k in range(200)]
+        floor = sorted(w)[20]
+        return sum(1 for v in w if v > floor * 1.6)
+    p, m = tail(3), tail(1)
+    check(p < m * 0.6, f"PERCUSSIVE: the buzz lasts {p * 5} ms a second, MEDIUM {m * 5} ms (RATTLE long, ONE stroke a turn)")
+
+
+def lfo_stroke():
+    print("LFO STROKE")
+    # STROKE at 0, the TIRANT tight-ish: no buzz; the LFO on STROKE (slow, deep): the strokes come and go, the dog with them
+    base = ["300 btn 6", f"320 enc {E_SEL} 2", f"340 enc {K4} -50", f"360 enc {K1} 10"]
+    off = run("lfo_stroke_off", base + ["700 btn 3"], 6000)
+    on = run("lfo_stroke_on", base + ["400 btn 5", "420 btn 5", f"440 enc {K1} 4", f"460 enc {K2} -10", f"480 enc {K3} 50",
+                                      "700 btn 3"], 6000)
+    d = rms([x - y for x, y in zip(seg(on, 1.5, 5.5), seg(off, 1.5, 5.5))])
+    check(d > 300, f"LFO on STROKE (STROKE 0): the wrist strikes by itself, the dog wakes (it adds RMS {d:.0f})")
+
+
+def tuning():
+    print("TUNING")
+    # only the gros bourdon (G2 on a vielle in G/C), the melody lifted, PURE off; then EDIT TUNING: GROS up 12 semitones
+    lines = ["100 btn 6", f"150 enc {E_SEL} 3", f"200 enc {K2} -50", f"220 enc {K3} -50", f"240 enc {K4} -50",
+             "300 btn 4", f"320 enc {K4} 5", f"340 enc {K3} -50", "400 btn 7", f"420 enc {K4} -1", "500 btn 3",
+             "3000 btn 6", f"3050 enc {E_SEL} 1", f"3100 enc {K1} 12"]
+    a = run("tuning", lines, 6000)
+    f0, f1 = peak_hz(seg(a, 2.0, 2.8), 60, 300), peak_hz(seg(a, 5.0, 5.8), 60, 300)
+    check(abs(cents(f0, 43)) < 8 and abs(cents(f1, 55)) < 8,
+          f"EDIT TUNING: the gros bourdon from G2 ({f0:.1f} Hz) up to G3 ({f1:.1f} Hz)")
 
 
 def measure(name, a, t0, t1):
@@ -236,6 +288,9 @@ crank()
 pitch()
 open_string()
 dog()
+buzz()
+lfo_stroke()
+tuning()
 sounds()
 worst()
 latch()

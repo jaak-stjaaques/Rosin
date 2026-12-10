@@ -38,11 +38,13 @@ ROSIN copies these, because they are what make a hurdy-gurdy feel like one:
   softer one when it falls back. That is **KEYS**.
 - **The dog and the wrist.** The crank is turned evenly, and at chosen points of each turn the wrist gives it a short
   jerk (a *coup de poignet*). The wheel jumps ahead for a moment, the trompette string pushes the dog up, and it
-  buzzes. The pattern of jerks is the hurdy-gurdy's rhythm section. That is **COUPS** and **STROKE**.
+  buzzes. The pattern of jerks is the hurdy-gurdy's rhythm section. That is **COUPS** and **STROKE**. Every dog
+  sounds a little different, by its wood, its weight, its string: that is **BUZZ**.
 - **The tirant.** A small peg pulls the dog down. Loose, it buzzes at the slightest push (or all the time); tight, only
   the hardest strokes wake it. That is **TIRANT**.
-- **Drones on or off the wheel.** Each drone string can be lifted off the wheel by hand: players pick which drones
-  sound to fit the key of the tune. That is the **STRINGS** page.
+- **Drones on or off the wheel, and retuned.** Each drone string can be lifted off the wheel by hand: players pick
+  which drones sound to fit the key of the tune, and turn a peg to retune one. That is the **STRINGS** and **TUNING**
+  pages.
 - **Cotton.** Players wrap a little cotton round each string where it touches the wheel: more cotton, a softer, rounder
   sound. That is **COTTON**.
 - **A hand is never quite even.** Each turn of the crank swells a little. ROSIN does that by itself.
@@ -66,7 +68,7 @@ ROSIN copies these, because they are what make a hurdy-gurdy feel like one:
 | Button | What it does |
 | --- | --- |
 | **HOME** | TYPE, TUNING, COUPS, A TURN. The picture: the wheel turning with the crank, the strokes round its rim, the dog; the type, its tuning, the melody's note, the four drone strings. |
-| **EDIT** | Four pages (EDIT again to go round, or turn SELECT): **MELODY**, **DRONES**, **DOG**, **STRINGS**. |
+| **EDIT** | Five pages (EDIT again to go round, or turn SELECT): **MELODY**, **DRONES**, **DOG**, **STRINGS**, **TUNING**. |
 | **ENV** | The melody: ATTACK, RELEASE, KEYS (their knock), LET GO. |
 | **FX** | SPACE (the size of the room), REVERB (how much), ECHO TIME, ECHO (how much, and how many repeats). |
 | **LFO** | TARGET, RATE, DEPTH, SHAPE. LFO again: on / off. |
@@ -80,7 +82,7 @@ ROSIN copies these, because they are what make a hurdy-gurdy feel like one:
 
 | Encoder | |
 | --- | --- |
-| **SELECT** | The EDIT page: MELODY, DRONES, DOG, STRINGS |
+| **SELECT** | The EDIT page: MELODY, DRONES, DOG, STRINGS, TUNING |
 | **ALGORITHM** | The engine of the melody (on the MELODY page) or of the drones (on the others) |
 | **PRESETS** | The sounds: 8 factory, 8 USER |
 
@@ -89,7 +91,7 @@ ROSIN copies these, because they are what make a hurdy-gurdy feel like one:
 <p align="center"><img src="screenshots/still.png" width="320" alt="HOME with the crank still: the wheel grey, THE WHEEL STANDS; TYPE VIELLE, TUNING G/C, COUPS TWO, A TURN 1 BEAT"> <img src="screenshots/home.png" width="320" alt="HOME with the crank turning: the wheel amber with its handle, the melody's note G4 and the second chanterelle's, the four drone notes G2 C3 G3 C4"></p>
 
 - **TYPE** (knob 1): the kind of hurdy-gurdy. Turning it brings its first tuning and its way of playing: its COUPS,
-  how tight its dog is (TIRANT), its STROKE, DOG and RATTLE, and how fast its crank turns.
+  how tight its dog is (TIRANT), its STROKE, BUZZ and RATTLE, and how fast its crank turns.
 - **TUNING** (knob 2): that type's tunings. Each sets the **key**, the **open melody string**, the four **drone strings**
   (and which start lifted off the wheel), and the **second chanterelle**. The tunings are approximations: real
   instruments differ from maker to maker and from player to player.
@@ -107,12 +109,12 @@ when the type has no such string).
 
 | TYPE | From | Its TUNINGS | Keys | Way of playing |
 | --- | --- | --- | --- | --- |
-| **VIELLE** | France | **G/C** (in C: melody G4, two chanterelles; drones G2, C3, G3; trompette C4), **G/C TROMPETTE D** (in G: the trompette up to D, the petit bourdon lifted), **D/G** (in G: melody D4 and D5 an octave apart; drones D2, G2, D3; trompette G3) | chromatic | TWO strokes, a middling dog |
-| **TEKERO** | Hungary (tekerő) | **A/D** (in D: melody A4; drones A2, D3, A3; trompette D4), **G/C** | chromatic | CHATTER, a loose dog and hard strokes: always buzzing |
-| **ZANFONA** | Galicia | **SOL-SOL** (in C: two melody strings on G4; bordón G2, bordonciño C3, the rhythm string G3; no mouche), **SOL-RE** (the second melody string a fifth up, on D5: every note in parallel fifths) | chromatic | SWING |
+| **VIELLE** | France | **G/C** (in C: melody G4, two chanterelles; drones G2, C3, G3; trompette C4), **G/C TROMPETTE D** (in G: the trompette up to D, the petit bourdon lifted), **D/G** (in G: melody D4 and D5 an octave apart; drones D2, G2, D3; trompette G3) | chromatic | TWO strokes, a MEDIUM buzz |
+| **TEKERO** | Hungary (tekerő) | **A/D** (in D: melody A4; drones A2, D3, A3; trompette D4), **G/C** | chromatic | CHATTER, a loose dog, hard strokes, a HARD buzz: always buzzing |
+| **ZANFONA** | Galicia | **SOL-SOL** (in C: two melody strings on G4; bordón G2, bordonciño C3, the rhythm string G3; no mouche), **SOL-RE** (the second melody string a fifth up, on D5: every note in parallel fifths) | chromatic | SWING, a GRITTY buzz |
 | **LIRA** | Ukraine | **IN C**, **IN D** (one melody string on the fifth, G4 or A4; two drones a fifth apart; no trompette) | diatonic | no strokes, no dog: a singer's instrument |
 | **ORGANISTRUM** | Santiago de Compostela | **C-G-C** (the medieval ancestor: the keys stop two strings at once, C4 and G3 under it in parallel fifths, over a C3 drone; no trompette) | diatonic | a slow crank (2 BEATS a turn) |
-| **MODERN** | electric | **G/C LOW G**, **D/G LOW D** (as the vielle, with the second chanterelle an octave down, like a modern three-chanterelle instrument) | chromatic | FOUR strokes, a hard dog |
+| **MODERN** | electric | **G/C LOW G**, **D/G LOW D** (as the vielle, with the second chanterelle an octave down, like a modern three-chanterelle instrument) | chromatic | FOUR strokes, a FUZZ buzz |
 
 On a **diatonic** type the keyboard plays the type's own major scale (the scale TYPE'S OWN, GLO), as the lira's and the
 organistrum's keyboards do. Choose another scale, or switch the scale off, to play every key.
@@ -150,21 +152,36 @@ to woolly and soft. A woollier sound is a little quieter; ROSIN gives some of it
 
 ## EDIT: DOG
 
-<p align="center"><img src="screenshots/dog.png" width="320" alt="EDIT DOG: one turn of the crank, the wheel's speed with two bumps (the strokes), the TIRANT's dotted line, red where the speed is above it; TIRANT, DOG, RATTLE and STROKE"></p>
+<p align="center"><img src="screenshots/dog.png" width="320" alt="EDIT DOG: one turn of the crank, the wheel's speed with two bumps (the strokes), the TIRANT's dotted line, red where the speed is above it, the BUZZ's shape top right; TIRANT, BUZZ, RATTLE and STROKE"></p>
 
 The trompette's buzzing bridge, and the wrist that wakes it.
 
 - **TIRANT** (knob 1): how tightly the dog is held down. **LOOSE**: it buzzes even with an even crank, all the time.
   **TIGHT**: only the hardest strokes lift it. In between, the strokes decide.
-- **DOG** (knob 2): how it slaps. Low: a soft wooden rattle. High: a narrow, bright snarl.
+- **BUZZ** (knob 2): how the dog sounds. Ten styles, below. Every one is the bridge slapping the wood once a period
+  of the trompette string, so the buzz always has the trompette's pitch: none of them is a drum.
 - **RATTLE** (knob 3): how long it goes on rattling after a stroke, 5 ms to 700 ms. Short: a crisp *tk*; long: a
   growl that rides across the beat.
 - **STROKE** (knob 4): how hard the wrist jerks the crank, how far the wheel jumps ahead on each stroke.
 
+| BUZZ | What it sounds like |
+| --- | --- |
+| **SOFT** | A round, woody hum: wide and dark, it swells in gently. Under a quiet melody. |
+| **MEDIUM** | The classic rattle: a clear buzz with a little crack on each slap. Where to start. |
+| **HARD** | A bright snarl: narrow, every slap cracks, it is up at once. Cuts through anything. |
+| **PERCUSSIVE** | A short, sharp, pitched tick as each stroke begins, gone in about 40 ms whatever the RATTLE: the rhythm without the drone of the buzz. With a loose TIRANT and no strokes, one tick a turn. |
+| **NASAL** | Thin and in the nose: only the middle of the buzz, like a kazoo. |
+| **GRITTY** | A rasp: noise in it all the time, and each slap a little early or late. Rough, old, dusty. |
+| **WIRY** | A metal sizzle: very narrow, very bright, its crack rings on. |
+| **GROWL** | The dog slaps every other period: the buzz an octave below the trompette, dark and heavy. |
+| **FLUTTER** | The dog bounces twice in each period: a busier, fluttering buzz. |
+| **FUZZ** | An octave fuzz: the trompette folded up an octave and driven hard, the slaps riding on it. Electric. |
+
 The picture is **one turn of the crank**: the wheel's speed through it (white), with a bump at every stroke; the
 **TIRANT** as a dotted line. Where the speed goes above the line, the dog lifts: those parts are red. Turn TIRANT and
 STROKE and watch the red grow or shrink. A blue line follows the crank while it turns; **BZZ** lights while the dog
-buzzes. A type with no trompette (LIRA, ORGANISTRUM) says so: its dog is silent.
+buzzes. Top right, a little drawing of the **BUZZ**'s shape (two periods of it), red while the dog buzzes. A type with
+no trompette (LIRA, ORGANISTRUM) says so: its dog is silent.
 
 **Hold SEL** while the crank turns: the wrist pushes as hard as it can, for as long as you hold, past any TIRANT.
 
@@ -173,11 +190,27 @@ buzzes. A type with no trompette (LIRA, ORGANISTRUM) says so: its dog is silent.
 <p align="center"><img src="screenshots/strings.png" width="320" alt="EDIT STRINGS: the open melody string G4 on top, then G2, C3, G3, C4 as coloured strings, thick to thin, the dog under the trompette; GROS, PETIT, MOUCHE and TROMP"></p>
 
 The four drone strings, each with its level: **GROS** (gros bourdon, the lowest), **PETIT** (petit bourdon), **MOUCHE**,
-**TROMP** (the trompette, over the dog). Turn one down to 0: it is **LIFTED** off the wheel, as a player hooks a drone
-away to fit the key of a tune. Each row shows the string's note. **NONE**: this type has no such string.
+**TROMP** (the trompette, over the dog: it starts at 44%, under the others, as its dog is loud). Turn one down to 0: it
+is **LIFTED** off the wheel, as a player hooks a drone away to fit the key of a tune. Each row shows the string's note
+(change it on the TUNING page). **NONE**: this type has no such string.
 
 The picture: the open melody string on top (blue), then the drones, the lower the thicker, lit by how loud they sound
 now; a lifted string is dashed. The dog sits under the trompette and jumps when it buzzes.
+
+## EDIT: TUNING
+
+<p align="center"><img src="screenshots/tuning.png" width="320" alt="EDIT TUNING: the drone strings as coloured dots on a line of pitches from C1 to C7, a ring where the gros bourdon was before it was moved, the keyboard's range in blue; GROS F2 4TH, PETIT C3 TONIC, MOUCHE G3 5TH, TROMP D4"></p>
+
+Each drone string's note, if you want to change it: **GROS**, **PETIT**, **MOUCHE**, **TROMP**. A TUNING (HOME) sets them
+as that tuning has them; here you can move any of them, a semitone at a time, from three octaves under the key's tonic
+to an octave over it. The row shows the note, and its name against the tonic where it has a simple one (**TONIC**,
+**5TH**, **4TH**, **3RD**, **MIN 3RD**): those sound settled under the melody; the others rub, which can be lovely too.
+A string you move while it sounds slides to its new note, as a peg turned by hand. With **PURE** on (GLO), every note
+here is tuned pure against the tonic.
+
+The picture: the strings as dots on a line of pitches, C1 to C7, each in its colour (dim when lifted off the wheel); a
+**ring** marks where the TUNING had a string you moved. The scale's notes are ticks, the keyboard's range is blue, the
+open melody string a white dot on it. Turning TUNING (or TYPE) on HOME puts every string back to that tuning's notes.
 
 ## ENV: the melody
 
@@ -206,7 +239,8 @@ tempo) and **ECHO**: how much, and the more, the more repeats. They run in paral
 
 **TARGET**: **VIBRATO** (the keys shaken: half a semitone at most), **TIMBRE** (both engines' knob 2), **CRANK** (the hand
 speeding up and slowing down: the strings swell and the dog wakes on the fast parts), **TIRANT** (the dog's peg
-tightening and loosening: the buzz comes and goes by itself), **DRONES** (their level swells and fades). **RATE**
+tightening and loosening: the buzz comes and goes by itself), **STROKE** (the wrist striking harder and softer: the
+strokes swell and fade, waking the dog on some and not on others; with STROKE at 0, the LFO alone makes them), **DRONES** (their level swells and fades). **RATE**
 0.02–10 Hz, **DEPTH**, **SHAPE** (SINE, TRIANGLE, SQUARE, RANDOM). LFO again: on / off.
 
 ## ARP
@@ -260,7 +294,7 @@ are not saved with the sound.
 | **STEPPE SONG** | LIRA in C: a gritty friction melody with cotton, a slow vibrato, no dog. |
 | **PILGRIM STONE** | ORGANISTRUM: a swarm melody in fifths over an FM drone, a slow crank, a church. |
 | **WOOL AND GUT** | VIELLE in G/C: lots of cotton, soft pressure, no strokes, an echo. |
-| **ELECTRIC HAND** | MODERN: a bright phase melody over FM drones, four hard strokes, the LFO working the tirant. |
+| **ELECTRIC HAND** | MODERN: a bright phase melody over FM drones, four hard strokes, an octave FUZZ, the LFO working the tirant. |
 
 ## Safe for your ears
 
@@ -271,5 +305,5 @@ the LFO, a fast arp): the peak stays under the ceiling. The HOME light comes on 
 ## MIDI
 
 Notes in (on MIDI CH) play the melody; the keys go out. **CC 1** (mod wheel): LFO depth. **CC 20**: TIRANT. **CC 21**:
-STROKE. **CC 22**: DOG. **CC 23**: COTTON. **CC 80**: the crank (64 and up: it turns). **CC 81**: the wrist pushes (64 and
+STROKE. **CC 22**: BUZZ. **CC 23**: COTTON. **CC 80**: the crank (64 and up: it turns). **CC 81**: the wrist pushes (64 and
 up: held). CC 7: the volume. Program change: the sound. Clock in: the tempo and the transport (SYNC AUTO).
