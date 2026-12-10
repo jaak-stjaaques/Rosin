@@ -28,7 +28,8 @@ the wheel grip, and the strings sing.
   ZANFONA (Galicia: SOL-SOL, SOL-RE), LIRA (Ukraine, diatonic: IN C, IN D), ORGANISTRUM (the medieval one, in parallel
   fifths), MODERN (three chanterelles). Each sets the strings, the key, the keyboard and the way of playing.
 - **The little things**: the melody string sounds **open** when you let go of a key; the **keys knock**, even with the
-  wheel still; a **second chanterelle** (unison, octave, fifth); each drone **on the wheel or lifted off**; **COTTON** on
+  wheel still; a **second chanterelle** (unison, octave, fifth); each drone **on the wheel or lifted off**, and
+  **retuned** to any note (EDIT TUNING); **COTTON** on
   the strings; a hand that is never quite even; **A TURN**, the crank at the tempo, locked to the SEQ's beats.
 - **Five engines**, one for the melody, one for the drones: **FRICTION** (stick and slip, with grit), **PHASE** (CZ-style
   phase distortion), **FORMANT**, **SWARM**, **FM**.

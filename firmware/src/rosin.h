@@ -162,15 +162,15 @@ static const char *const buzz_names[BUZZES] = {"SOFT", "MEDIUM", "HARD", "PERCUS
                                                "FLUTTER", "FUZZ"};
 static const buzz_t buzz_styles[BUZZES] = {
     /*  duty   bright crack  fall   rasp   gain  div flut fuzz nasal rise perc */
-    {32768, 1800, 0, 0, 0, 700, 1, 0, 0, 0, 5, 0},            /* SOFT: a round, woody hum */
+    {32768, 1800, 0, 0, 0, 740, 1, 0, 0, 0, 5, 0},            /* SOFT: a round, woody hum */
     {22938, 11000, 16000, 27000, 0, 810, 1, 0, 0, 0, 1, 0},   /* MEDIUM: the classic rattle */
-    {13107, 22000, 32767, 29000, 0, 1310, 1, 0, 0, 0, 0, 0},  /* HARD: a bright snarl */
+    {13107, 22000, 32767, 29000, 0, 1020, 1, 0, 0, 0, 0, 0},  /* HARD: a bright snarl */
     {16384, 19000, 32767, 30500, 0, 1450, 1, 0, 0, 0, 0, 1},  /* PERCUSSIVE: a short, pitched tick per stroke */
-    {6554, 21000, 8000, 26000, 0, 2600, 1, 0, 0, 1, 1, 0},    /* NASAL: thin and in the nose */
-    {19661, 16000, 20000, 28000, 14000, 970, 1, 0, 0, 0, 1, 0},   /* GRITTY: a rasp, never quite even */
-    {3932, 30000, 12000, 31600, 0, 3200, 1, 0, 0, 0, 1, 0},   /* WIRY: a metal sizzle, long */
-    {19661, 8000, 20000, 28000, 0, 940, 2, 0, 0, 0, 2, 0},    /* GROWL: every other period: an octave down */
-    {13107, 14000, 24000, 27000, 0, 1000, 1, 1, 0, 0, 1, 0},  /* FLUTTER: the dog bouncing twice a period */
+    {6554, 21000, 8000, 26000, 0, 1400, 1, 0, 0, 1, 1, 0},    /* NASAL: thin and in the nose */
+    {19661, 16000, 20000, 28000, 14000, 810, 1, 0, 0, 0, 1, 0},   /* GRITTY: a rasp, never quite even */
+    {3932, 30000, 12000, 31600, 0, 2200, 1, 0, 0, 0, 1, 0},   /* WIRY: a metal sizzle, long */
+    {19661, 8000, 20000, 28000, 0, 810, 2, 0, 0, 0, 2, 0},    /* GROWL: every other period: an octave down */
+    {13107, 14000, 24000, 27000, 0, 930, 1, 1, 0, 0, 1, 0},  /* FLUTTER: the dog bouncing twice a period */
     {16384, 14000, 9000, 27000, 0, 900, 1, 0, 5, 0, 1, 0},    /* FUZZ: an octave fuzz */
 };
 static volatile int32_t rattle_fall = 31000;    /* RATTLE: the buzz's fall a block (Q15) */
@@ -766,7 +766,7 @@ static void rosin_block(int32_t *out, uint32_t frames)
                 int32_t y = dog_lp;
                 if (bz->nasal) { dog_lp2 += mul15(dog_lp - dog_lp2, 2500); y = (dog_lp - dog_lp2) * 3 / 2; }
                 if (bz->fuzz) y = softq(y * bz->fuzz) * 4 / 5;
-                sum += mul15(y, blvl) * bgain >> 8;   /* (a dog is loud: it is meant to cut through) */
+                sum += mul15(y, blvl) * bgain >> 9;   /* (a dog cuts through: it needs no help) */
             } else { dog_lp -= dog_lp >> 6; dog_lp2 -= dog_lp2 >> 6; }
             /* the keys' knock: a short burst of noise, filtered to a wooden tock */
             if (kl > 8) {

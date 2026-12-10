@@ -42,8 +42,9 @@ ROSIN copies these, because they are what make a hurdy-gurdy feel like one:
   sounds a little different, by its wood, its weight, its string: that is **BUZZ**.
 - **The tirant.** A small peg pulls the dog down. Loose, it buzzes at the slightest push (or all the time); tight, only
   the hardest strokes wake it. That is **TIRANT**.
-- **Drones on or off the wheel.** Each drone string can be lifted off the wheel by hand: players pick which drones
-  sound to fit the key of the tune. That is the **STRINGS** page.
+- **Drones on or off the wheel, and retuned.** Each drone string can be lifted off the wheel by hand: players pick
+  which drones sound to fit the key of the tune, and turn a peg to retune one. That is the **STRINGS** and **TUNING**
+  pages.
 - **Cotton.** Players wrap a little cotton round each string where it touches the wheel: more cotton, a softer, rounder
   sound. That is **COTTON**.
 - **A hand is never quite even.** Each turn of the crank swells a little. ROSIN does that by itself.
@@ -67,7 +68,7 @@ ROSIN copies these, because they are what make a hurdy-gurdy feel like one:
 | Button | What it does |
 | --- | --- |
 | **HOME** | TYPE, TUNING, COUPS, A TURN. The picture: the wheel turning with the crank, the strokes round its rim, the dog; the type, its tuning, the melody's note, the four drone strings. |
-| **EDIT** | Four pages (EDIT again to go round, or turn SELECT): **MELODY**, **DRONES**, **DOG**, **STRINGS**. |
+| **EDIT** | Five pages (EDIT again to go round, or turn SELECT): **MELODY**, **DRONES**, **DOG**, **STRINGS**, **TUNING**. |
 | **ENV** | The melody: ATTACK, RELEASE, KEYS (their knock), LET GO. |
 | **FX** | SPACE (the size of the room), REVERB (how much), ECHO TIME, ECHO (how much, and how many repeats). |
 | **LFO** | TARGET, RATE, DEPTH, SHAPE. LFO again: on / off. |
@@ -81,7 +82,7 @@ ROSIN copies these, because they are what make a hurdy-gurdy feel like one:
 
 | Encoder | |
 | --- | --- |
-| **SELECT** | The EDIT page: MELODY, DRONES, DOG, STRINGS |
+| **SELECT** | The EDIT page: MELODY, DRONES, DOG, STRINGS, TUNING |
 | **ALGORITHM** | The engine of the melody (on the MELODY page) or of the drones (on the others) |
 | **PRESETS** | The sounds: 8 factory, 8 USER |
 
@@ -189,11 +190,27 @@ no trompette (LIRA, ORGANISTRUM) says so: its dog is silent.
 <p align="center"><img src="screenshots/strings.png" width="320" alt="EDIT STRINGS: the open melody string G4 on top, then G2, C3, G3, C4 as coloured strings, thick to thin, the dog under the trompette; GROS, PETIT, MOUCHE and TROMP"></p>
 
 The four drone strings, each with its level: **GROS** (gros bourdon, the lowest), **PETIT** (petit bourdon), **MOUCHE**,
-**TROMP** (the trompette, over the dog). Turn one down to 0: it is **LIFTED** off the wheel, as a player hooks a drone
-away to fit the key of a tune. Each row shows the string's note. **NONE**: this type has no such string.
+**TROMP** (the trompette, over the dog: it starts at 44%, under the others, as its dog is loud). Turn one down to 0: it
+is **LIFTED** off the wheel, as a player hooks a drone away to fit the key of a tune. Each row shows the string's note
+(change it on the TUNING page). **NONE**: this type has no such string.
 
 The picture: the open melody string on top (blue), then the drones, the lower the thicker, lit by how loud they sound
 now; a lifted string is dashed. The dog sits under the trompette and jumps when it buzzes.
+
+## EDIT: TUNING
+
+<p align="center"><img src="screenshots/tuning.png" width="320" alt="EDIT TUNING: the drone strings as coloured dots on a line of pitches from C1 to C7, a ring where the gros bourdon was before it was moved, the keyboard's range in blue; GROS F2 4TH, PETIT C3 TONIC, MOUCHE G3 5TH, TROMP D4"></p>
+
+Each drone string's note, if you want to change it: **GROS**, **PETIT**, **MOUCHE**, **TROMP**. A TUNING (HOME) sets them
+as that tuning has them; here you can move any of them, a semitone at a time, from three octaves under the key's tonic
+to an octave over it. The row shows the note, and its name against the tonic where it has a simple one (**TONIC**,
+**5TH**, **4TH**, **3RD**, **MIN 3RD**): those sound settled under the melody; the others rub, which can be lovely too.
+A string you move while it sounds slides to its new note, as a peg turned by hand. With **PURE** on (GLO), every note
+here is tuned pure against the tonic.
+
+The picture: the strings as dots on a line of pitches, C1 to C7, each in its colour (dim when lifted off the wheel); a
+**ring** marks where the TUNING had a string you moved. The scale's notes are ticks, the keyboard's range is blue, the
+open melody string a white dot on it. Turning TUNING (or TYPE) on HOME puts every string back to that tuning's notes.
 
 ## ENV: the melody
 

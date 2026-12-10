@@ -5,9 +5,9 @@
  *
  *   HOME  TYPE (6 kinds of hurdy-gurdy), TUNING (each type's own), COUPS (the wrist's strokes in each turn), A TURN
  *         (how many beats a turn of the crank takes)
- *   EDIT  four pages (EDIT again, or SELECT): MELODY (ENGINE, two of its own, CHANTERELLES), DRONES (ENGINE, two of its
+ *   EDIT  five pages (EDIT again, or SELECT): MELODY (ENGINE, two of its own, CHANTERELLES), DRONES (ENGINE, two of its
  *         own, COTTON), DOG (TIRANT, BUZZ, RATTLE, STROKE), STRINGS (GROS, PETIT, MOUCHE, TROMPETTE: on the wheel or
- *         lifted off it)
+ *         lifted off it), TUNING (the same four strings' notes)
  *   ENV   the melody: ATTACK, RELEASE, KEYS (their knock), LET GO (OPEN, HOLD, STOP)
  *   FX    SPACE, REVERB, ECHO TIME, ECHO
  *   LFO   TARGET, RATE, DEPTH, SHAPE. LFO again: on / off
@@ -150,6 +150,21 @@ static const tuning_t *tuning_of(uint8_t type, uint8_t k)   /* the type's k-th t
     return &tunings[0];
 }
 
+/* TUNING (EDIT): a drone string's note, from three octaves under the tonic to an octave over it, every semitone */
+#define TUNE_LO (-36)
+#define TUNES 49u
+static const char *iv_kind(int32_t semis)       /* the interval's name, for the row (none for the others) */
+{
+    switch ((semis % 12 + 12) % 12) {
+    case 0: return "TONIC";
+    case 3: return "MIN 3RD";
+    case 4: return "3RD";
+    case 5: return "4TH";
+    case 7: return "5TH";
+    default: return "";
+    }
+}
+
 /* A TURN: how many beats one turn of the crank takes (as turns a beat, Q8) */
 #define CRANKS 7u
 static const uint16_t crank_tpb[CRANKS] = {64, 85, 128, 171, 256, 384, 512};
@@ -196,6 +211,7 @@ enum {
     PR_CHANTER2 = PR_COLOUR + 2, PR_COTTON,
     PR_TIRANT, PR_DOG, PR_RATTLE, PR_STROKE,
     PR_GROS, PR_PETIT, PR_MOUCHE, PR_TROMP,
+    PR_TUNE_GROS, PR_TUNE_PETIT, PR_TUNE_MOUCHE, PR_TUNE_TROMP,   /* each drone string's note: TUNE_LO + semitones */
     PR_ATK, PR_REL, PR_KEYS, PR_LETGO,
     PR_SPACE, PR_REVERB, PR_ECHO_TIME, PR_ECHO,
     PR_LFO_TGT, PR_LFO_RATE, PR_LFO_DEPTH, PR_LFO_SHAPE, PR_LFO_ON,
@@ -212,6 +228,7 @@ static const pdef_t pdef[NPARAM] = {
     {0, CHANTERS - 1, 1}, {0, 100, 2},
     {0, 100, 2}, {0, BUZZES - 1, 1}, {0, 100, 2}, {0, 100, 2},
     {0, 100, 2}, {0, 100, 2}, {0, 100, 2}, {0, 100, 2},
+    {0, TUNES - 1, 1}, {0, TUNES - 1, 1}, {0, TUNES - 1, 1}, {0, TUNES - 1, 1},
     {0, 100, 2}, {0, 100, 2}, {0, 100, 2}, {0, LET_GOS - 1, 1},
     {0, 100, 2}, {0, 100, 2}, {0, ECHO_TIMES - 1, 1}, {0, 100, 2},
     {0, LFO_TARGETS - 1, 1}, {0, 100, 2}, {0, 100, 2}, {0, LFO_SHAPES - 1, 1}, {0, 1, 1},
@@ -228,6 +245,7 @@ static const uint8_t defaults[NPARAM] = {
     CH_UNISON, 30,
     50, BZ_MEDIUM, 30, 60,
     60, 66, 56, 52,
+    36 - 17, 36 - 12, 36 - 5, 36,
     10, 30, 30, LG_OPEN,
     40, 24, 3, 0,
     LT_VIBRATO, 50, 12, LS_SINE, 0,
@@ -261,7 +279,7 @@ static const uint8_t factory_diff[FACTORY][44] = {
 };
 
 static struct { uint32_t magic; patch_t user[USERS]; } store;
-#define PRESET_MAGIC 0x314E5352u                /* "RSN1" */
+#define PRESET_MAGIC 0x324E5352u                /* "RSN2" (0.0.2: the drones' TUNING) */
 #define PRESET_BLOB 0u
 static uint8_t preset, last_user = FACTORY;
 
@@ -288,7 +306,10 @@ static void tuning_into(patch_t *p, uint8_t type, uint8_t k, uint8_t whole)
     p->v[PR_TYPE] = type;
     p->v[PR_TUNING] = k;
     p->v[PR_CHANTER2] = t->chanter2;
-    for (uint32_t i = 0; i < ND; i++) p->v[PR_GROS + i] = t->str[i] == OFF_D || (t->lifted >> i & 1u) ? 0 : i == S_TROMP ? 60 : 56;
+    for (uint32_t i = 0; i < ND; i++) {
+        p->v[PR_GROS + i] = t->str[i] == OFF_D || (t->lifted >> i & 1u) ? 0 : i == S_TROMP ? 44 : 56;
+        p->v[PR_TUNE_GROS + i] = t->str[i] == OFF_D ? 0 : (uint8_t)(t->str[i] - TUNE_LO);   /* (the tuning's own notes) */
+    }
     if (!whole) return;
     p->v[PR_COUPS] = ty->coups;
     p->v[PR_TIRANT] = ty->tirant;
@@ -393,10 +414,11 @@ static uint32_t echo_samples(void)
     return s > ECHO_N - 8u ? ECHO_N - 8u : s;
 }
 static const tuning_t *tuning_now(void) { return tuning_of(pat.v[PR_TYPE], pat.v[PR_TUNING]); }
+static int32_t drone_semis(uint32_t i) { return pat.v[PR_TUNE_GROS + i] + TUNE_LO; }   /* (TUNING, from the tonic) */
 static int32_t drone_pitch(uint32_t i)          /* a drone string's pitch (Q8); -1: the type has none */
 {
-    int32_t s = tuning_now()->str[i];
-    return s == OFF_D ? -1 : string_pitch(s);
+    if (tuning_now()->str[i] == OFF_D) return -1;
+    return string_pitch(drone_semis(i));
 }
 static int32_t tirant_q(uint8_t v) { return 27852 + v * 377; }   /* the dog lifts above this speed: 0.85 .. 2.0 */
 
@@ -459,9 +481,9 @@ static void sound_publish(void)
  * The keys and MIDI go to the melody (ARP off) or into the held list the ARP plays from (ARP on). */
 static uint8_t held_note[HELD_MAX], held_n;
 static uint8_t rec_on;
-enum { SEL_MELODY, SEL_DRONES, SEL_DOG, SEL_STRINGS, EDIT_PAGES };
+enum { SEL_MELODY, SEL_DRONES, SEL_DOG, SEL_STRINGS, SEL_TUNING, EDIT_PAGES };
 static uint8_t sel = 0;                         /* the EDIT page (SELECT) */
-static const char *const part_names[EDIT_PAGES] = {"MELODY", "DRONES", "DOG", "STRINGS"};
+static const char *const part_names[EDIT_PAGES] = {"MELODY", "DRONES", "DOG", "STRINGS", "TUNING"};
 
 static void held_publish(void)
 {
@@ -850,6 +872,14 @@ static void fmt_param(char *b, uint8_t id)
     case PR_TIRANT: put_str(b, v < 15u ? "LOOSE" : v > 85u ? "TIGHT" : ""); if (v >= 15u && v <= 85u) fmt(b, v, "%"); return;
     case PR_RATTLE: fmt_ms(b, rattle_ms()); return;
     case PR_GROS: case PR_PETIT: case PR_MOUCHE: case PR_TROMP: fmt_string(b, id - PR_GROS); return;
+    case PR_TUNE_GROS: case PR_TUNE_PETIT: case PR_TUNE_MOUCHE: case PR_TUNE_TROMP: {
+        uint32_t i = id - PR_TUNE_GROS;
+        if (drone_pitch(i) < 0) { put_str(b, "NONE"); return; }
+        char *q = put_note(b, drone_pitch(i));
+        const char *k = iv_kind(drone_semis(i));
+        if (*k) { *q++ = ' '; put_str(q, k); }
+        return;
+    }
     case PR_ATK: fmt_ms(b, time_ms[v * 70u / 100u]); return;
     case PR_REL: fmt_ms(b, time_ms[v * 80u / 100u]); return;
     case PR_KEYS: if (!v) put_str(b, "SILENT"); else fmt(b, v, "%"); return;
@@ -880,10 +910,10 @@ static const char *param_label(uint8_t id)
     case PR_DOG: return "BUZZ";
     case PR_RATTLE: return "RATTLE";
     case PR_STROKE: return "STROKE";
-    case PR_GROS: return "GROS";
-    case PR_PETIT: return "PETIT";
-    case PR_MOUCHE: return "MOUCHE";
-    case PR_TROMP: return "TROMP";
+    case PR_GROS: case PR_TUNE_GROS: return "GROS";
+    case PR_PETIT: case PR_TUNE_PETIT: return "PETIT";
+    case PR_MOUCHE: case PR_TUNE_MOUCHE: return "MOUCHE";
+    case PR_TROMP: case PR_TUNE_TROMP: return "TROMP";
     case PR_ATK: return "ATTACK";
     case PR_REL: return "RELEASE";
     case PR_KEYS: return "KEYS";
@@ -1084,11 +1114,44 @@ static void draw_strings_pic(void)
         }
     }
 }
+/* --- TUNING: the drone strings on a line of pitches, C1 .. C7: each a dot in its colour (a ring where the TUNING has
+ * it, if you moved it), the scale's notes as ticks, the keyboard's range in blue, the open melody string on it */
+static void draw_tuning_pic(void)
+{
+    int32_t W = (int32_t)UI_WIDTH, y0 = 30, lo = 24 * 256, span = 72 * 256;
+    cv_rect(0, y0, W, 1, C_RULE);
+    for (int32_t o = 0; o <= 6; o++) {
+        int32_t x = o * 12 * 256 * (W - 1) / span;
+        char b[4] = {'C', (char)('1' + o), 0};
+        cv_rect(x, y0 - 3, 1, 7, C_OFF);
+        cv_text(x + 2, y0 + 6, &UI_SMALL, b, C_INK_DIM, C_BG);
+    }
+    for (int32_t n = 24; n < 96; n++)
+        if (scale_contains((uint8_t)(n % 12))) cv_rect((n * 256 - lo) * (W - 1) / span, y0 - 1, 1, 3, C_INK);
+    int32_t kl = lowest_note() * 256 - lo, kh = (lowest_note() + 26) * 256 - lo;
+    cv_rect(kl * (W - 1) / span, y0 + 22, (kh - kl) * (W - 1) / span, 3, C_SKY);
+    cv_disc(clampi((open_pitch - lo) * (W - 1) / span, 3, W - 4), y0 + 23, 3, C_INK);
+    const tuning_t *t = tuning_now();
+    for (uint32_t i = 0; i < ND; i++) {
+        int32_t p = drone_pitch(i);
+        if (p < 0) continue;
+        int32_t yy = y0 - 22 + (int32_t)i * 5;
+        if (drone_semis(i) != t->str[i]) {
+            int32_t ox = clampi((string_pitch(t->str[i]) - lo) * (W - 1) / span, 3, W - 4);
+            cv_ring(ox, yy, 3, blend(C_GRAPH, string_colour[i], 140));
+        }
+        int32_t x = clampi((p - lo) * (W - 1) / span, 3, W - 4);
+        uint16_t c = pat.v[PR_GROS + i] ? string_colour[i] : C_INK_DIM;
+        cv_disc(x, yy, 3, c);
+        cv_rect(x, yy + 3, 1, y0 - yy - 3, c);
+    }
+}
 static void draw_edit_pic(void)
 {
     cv_begin(UI_WIDTH, PIC_H, C_BG);
     if (sel == SEL_DOG) draw_dog_pic();
     else if (sel == SEL_STRINGS) draw_strings_pic();
+    else if (sel == SEL_TUNING) draw_tuning_pic();
     else {
         uint16_t c = sel ? string_colour[2] : C_SKY;
         cv_rect(0, PIC_H / 2 + 4, UI_WIDTH, 1, C_RULE);
@@ -1112,6 +1175,7 @@ static void draw_edit_rows(void)
         return;
     }
     if (sel == SEL_STRINGS) { for (uint32_t k = 0; k < ND; k++) param_row(k, (uint8_t)(PR_GROS + k), string_colour[k]); return; }
+    if (sel == SEL_TUNING) { for (uint32_t k = 0; k < ND; k++) param_row(k, (uint8_t)(PR_TUNE_GROS + k), string_colour[k]); return; }
     uint16_t c = sel ? string_colour[2] : C_SKY;
     param_row(0, (uint8_t)(PR_ENG + sel), c);
     param_row(1, (uint8_t)(PR_TIMBRE + sel), c);
@@ -1241,6 +1305,7 @@ static void draw_arp_pic(void)
 static uint16_t lane_colour(uint8_t id)
 {
     if (id >= PR_GROS && id <= PR_TROMP) return string_colour[id - PR_GROS];
+    if (id >= PR_TUNE_GROS && id <= PR_TUNE_TROMP) return string_colour[id - PR_TUNE_GROS];
     if (id >= PR_TIRANT && id <= PR_STROKE) return C_DOG;
     if (id == PR_ENG || id == PR_TIMBRE || id == PR_COLOUR || id == PR_ATK || id == PR_REL) return C_SKY;
     return C_AMBER;
@@ -1358,6 +1423,7 @@ static void param_turn(uint8_t id, int32_t d)   /* a knob on a setting of the so
     uint8_t hi = id == PR_TUNING ? (uint8_t)(type_tunings(pat.v[PR_TYPE]) - 1u) : pdef[id].hi;
     pat.v[id] = (uint8_t)step_clamp(before, d * pdef[id].step, pdef[id].lo, hi);
     if (id >= PR_GROS && id <= PR_TROMP && drone_pitch(id - PR_GROS) < 0) pat.v[id] = 0;   /* (no such string) */
+    if (id >= PR_TUNE_GROS && id <= PR_TUNE_TROMP && drone_pitch(id - PR_TUNE_GROS) < 0) pat.v[id] = before;
     if (id == PR_TYPE && pat.v[id] != before) tuning_into(&pat, pat.v[id], 0, 1);   /* (a new type: its first tuning) */
     if (id == PR_TUNING && pat.v[id] != before) tuning_into(&pat, pat.v[PR_TYPE], pat.v[id], 0);
     if (id == PR_LFO_DEPTH && d > 0) pat.v[PR_LFO_ON] = 1;
@@ -1372,6 +1438,7 @@ static int8_t knob_param(uint8_t page, uint32_t k)   /* the setting a knob turns
     case P_EDIT:
         if (sel == SEL_DOG) return (int8_t)(PR_TIRANT + k);
         if (sel == SEL_STRINGS) return (int8_t)(PR_GROS + k);
+        if (sel == SEL_TUNING) return (int8_t)(PR_TUNE_GROS + k);
         return (int8_t)(k == 0 ? PR_ENG + sel : k == 1 ? PR_TIMBRE + sel : k == 2 ? PR_COLOUR + sel : sel ? PR_COTTON : PR_CHANTER2);
     case P_ENV: return (int8_t)(PR_ATK + k);
     case P_LFO: return (int8_t)(PR_LFO_TGT + k);
@@ -1451,7 +1518,7 @@ static void draw_footer(uint8_t page)
     switch (page) {
     case P_HOME: ui_footer(crank_on ? "SEL: STOP   HOLD SEL: A STROKE" : "SEL: TURN THE CRANK", crank_on ? C_OFF : C_AMBER); break;
     case P_FX: ui_footer("SPACE: A ROOM TO A CHURCH", C_OFF); break;
-    case P_EDIT: ui_footer(sel == SEL_DOG ? "THE DOG BUZZES ABOVE THE LINE" : "EDIT: THE NEXT OF 4 PAGES", C_OFF); break;
+    case P_EDIT: ui_footer(sel == SEL_DOG ? "THE DOG BUZZES ABOVE THE LINE" : sel == SEL_TUNING ? "RINGS: THE TUNING'S OWN NOTES" : "EDIT: THE NEXT OF 5 PAGES", C_OFF); break;
     case P_ENV: ui_footer("LET GO: OPEN, HOLD OR STOP", C_OFF); break;
     case P_LFO: ui_footer("LFO: ON / OFF", C_OFF); break;
     case P_ARP: ui_footer(pat.v[PR_ARP_LATCH] ? "HOLD ARP: LATCH OFF" : "ARP: ON/OFF  HOLD: LATCH", C_OFF); break;

@@ -8,9 +8,16 @@
   sizzle), **GROWL** (an octave down), **FLUTTER** (the dog bouncing twice a period), **FUZZ** (an octave fuzz). Every one
   is pitched at the trompette: none is a drum. Their levels are matched.
 - The EDIT DOG page draws the BUZZ's shape, top right, red while the dog buzzes.
+- **The trompette is quieter**: its dog about 6 dB down, and its string starts at 44% (60% before). Turn TROMP up on
+  EDIT STRINGS for more.
+- **EDIT TUNING**, a fifth EDIT page: each drone string's note (GROS, PETIT, MOUCHE, TROMP), a semitone at a time, from
+  three octaves under the tonic to an octave over it. The row names the interval (TONIC, 5TH, 4TH, 3RD, MIN 3RD); the
+  picture shows the strings on a line of pitches, with a ring where the TUNING had a string you moved. A TUNING on HOME
+  sets them all back. The sounds saved in USER slots by a 0.0.1 build start fresh (their layout changed).
 - Each TYPE brings its own BUZZ: VIELLE MEDIUM, TEKERO HARD, ZANFONA GRITTY, MODERN FUZZ.
 - CC 22 chooses the BUZZ.
-- The sound check: every BUZZ heard and under the ceiling; PERCUSSIVE shorter than MEDIUM.
+- The sound check: every BUZZ heard and under the ceiling, their levels within a few dB; PERCUSSIVE shorter than
+  MEDIUM; EDIT TUNING moves a drone.
 
 ## 0.0.1
 
