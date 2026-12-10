@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.2
+
+- **BUZZ**: the dog's sound, ten styles (EDIT DOG, knob 2, where DOG was): **SOFT** (a round, woody hum that swells
+  in), **MEDIUM** (the classic rattle), **HARD** (a bright snarl), **PERCUSSIVE** (a short, pitched tick as each stroke
+  begins, whatever the RATTLE), **NASAL** (thin, like a kazoo), **GRITTY** (a rasp, never quite even), **WIRY** (a metal
+  sizzle), **GROWL** (an octave down), **FLUTTER** (the dog bouncing twice a period), **FUZZ** (an octave fuzz). Every one
+  is pitched at the trompette: none is a drum. Their levels are matched.
+- The EDIT DOG page draws the BUZZ's shape, top right, red while the dog buzzes.
+- Each TYPE brings its own BUZZ: VIELLE MEDIUM, TEKERO HARD, ZANFONA GRITTY, MODERN FUZZ.
+- CC 22 chooses the BUZZ.
+- The sound check: every BUZZ heard and under the ceiling; PERCUSSIVE shorter than MEDIUM.
+
 ## 0.0.1
 
 The first ROSIN, on Dinghy (taken from SKIRL 0.0.2's platform): a synth played like a hurdy-gurdy, not sounding like

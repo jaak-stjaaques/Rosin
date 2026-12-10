@@ -9,6 +9,7 @@
   PITCH     every key, the melody a plain sine (FM, DEPTH 0), one chanterelle, the drones lifted, the scale and PURE
             off: the pitch against the key, in cents
   OPEN      no key, LET GO OPEN: the melody string sounds open, G4 on a vielle in G/C
+  BUZZ      every BUZZ style heard with the dog loose, under the ceiling; PERCUSSIVE shorter than MEDIUM
   DOG       TIRANT loose: the dog buzzes all the time (much more top than with TIRANT tight); with strokes (TWO), the
             buzz comes and goes with them; holding SEL (the wrist pushes) makes it buzz with the TIRANT tight
   SOUNDS    every factory sound, the crank turning: a phrase of notes. LEVEL (RMS while it plays), PEAK, DC
@@ -156,6 +157,32 @@ def dog():
           f"hold SEL: the wrist pushes, the dog buzzes (top {p1:.0f}, before {p0:.0f}); let go: the crank turns on (RMS {p2:.0f})")
 
 
+BUZZES = ["SOFT", "MEDIUM", "HARD", "PERCUSSIVE", "NASAL", "GRITTY", "WIRY", "GROWL", "FLUTTER", "FUZZ"]
+
+
+def buzz():
+    print("BUZZ")
+    # every style, the dog loose (it buzzes all the time) against the dog held down: it must be there, and never too loud
+    base = ["300 btn 6", "350 btn 6", "400 btn 6"]
+    tight = run("buzz_tight", base + [f"450 enc {K1} 30", "700 btn 3"], 3200)
+    t_hf = hf(seg(tight, 2.0, 3.0))
+    for i, name in enumerate(BUZZES):
+        a = run(f"buzz{i}", base + [f"450 enc {K1} -30", f"460 enc {K2} -10", f"470 enc {K2} {i}", "700 btn 3"], 3200)
+        s = seg(a, 2.0, 3.0)
+        diff = rms([x - y for x, y in zip(s, seg(tight, 2.0, 3.0))])
+        peak = max(abs(v) for v in a)
+        check(diff > 800 and peak <= 17500, f"BUZZ {name:10s} the dog heard (it adds RMS {diff:5.0f}; top {hf(s):4.0f} against {t_hf:.0f}), PEAK {peak}")
+    # PERCUSSIVE: a short tick on each stroke, gone well before MEDIUM's rattle (the same strokes, the same RATTLE)
+    def tail(i):
+        a = run(f"buzz_tail{i}", ["300 btn 6", "350 btn 6", "400 btn 6", f"420 enc {K3} 50", f"460 enc {K2} -10",
+                                  f"470 enc {K2} {i}", "500 btn 8", f"550 enc {K3} -10", f"560 enc {K3} 1", "700 btn 3"], 3200)
+        w = [hf(seg(a, 2.0 + k * 0.005, 2.005 + k * 0.005)) for k in range(200)]
+        floor = sorted(w)[20]
+        return sum(1 for v in w if v > floor * 1.6)
+    p, m = tail(3), tail(1)
+    check(p < m * 0.6, f"PERCUSSIVE: the buzz lasts {p * 5} ms a second, MEDIUM {m * 5} ms (RATTLE long, ONE stroke a turn)")
+
+
 def measure(name, a, t0, t1):
     s = seg(a, t0, t1)
     lev, peak, dc = rms(s), max(abs(v) for v in a), sum(s) / max(1, len(s))
@@ -236,6 +263,7 @@ crank()
 pitch()
 open_string()
 dog()
+buzz()
 sounds()
 worst()
 latch()

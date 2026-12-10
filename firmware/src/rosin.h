@@ -7,7 +7,7 @@
  *   THE STROKES    the wrist jerks the crank on some points of each turn (COUPS): the wheel jumps ahead for a moment.
  *   THE DOG        the trompette string runs over a loose bridge, the dog. When the wheel jumps faster than the TIRANT
  *                  (the peg that holds the dog down) allows, the dog lifts and rattles on the soundboard: the buzz.
- *                  DOG: how hard it slaps (soft wood .. a bright snarl); RATTLE: how long it goes on after a stroke;
+ *                  BUZZ: how it sounds (ten styles, buzz_styles[]); RATTLE: how long it goes on after a stroke;
  *                  STROKE: how hard the wrist jerks. Hold SEL while the crank turns: the wrist pushes, the dog buzzes.
  *   THE MELODY     the chanterelles: one voice, the newest key on top of the held ones. Let go and the key's tangent
  *                  falls away: the string sounds open again (LET GO: OPEN), or the note holds, or the strings are
@@ -137,7 +137,42 @@ static volatile int32_t spin_up = 120, spin_down = 40;   /* how fast the wheel g
 static volatile uint32_t coups = CP_TWO;
 static volatile int32_t stroke_q15 = 22000;     /* STROKE: how far the wheel jumps ahead (up to +90%) */
 static volatile int32_t tirant_q15 = 42000;     /* TIRANT: the speed (x Q15) above which the dog lifts (0.85 .. 2.0) */
-static volatile int32_t dog_q15 = 16000;        /* DOG: how hard it slaps */
+static volatile uint32_t buzz_style = 1;        /* BUZZ: how the dog sounds (buzz_styles[]) */
+
+/* The BUZZ styles: the dog's sound. Every one is a slap of the bridge on the wood once a period of the trompette (so it
+ * is pitched, never a drum): a pulse of some width, a crack of noise at the slap, a low-pass, and its own habits.
+ *   duty    the pulse's width (Q16 of the period): wide is round, narrow is nasal and thin
+ *   bright  the low-pass (Q15 coefficient a frame): dark .. open
+ *   crack   the noise at each slap (Q15) and how fast it dies (Q15 a frame)
+ *   rasp    noise all the time the dog is up, and the slap a little early or late (Q15)
+ *   gain    its loudness (Q8), the styles matched by the sound check
+ *   div     a slap every DIV periods: 1, or 2 (an octave down, a growl)
+ *   flutter a second, weaker slap halfway through each period (the dog bouncing)
+ *   fuzz    an octave fuzz: a triangle at the trompette's pitch, folded up an octave and driven into a soft
+ *           clipper (x), the slaps riding on it
+ *   nasal   only the middle: the low-pass minus a slower one
+ *   rise    how slowly it lifts (the shift of the step: 0 at once .. 5 a soft swell)
+ *   perc    a sharp start, then gone fast whatever the RATTLE: a pitched tick on each stroke */
+typedef struct {
+    uint16_t duty, bright, crack, crack_fall, rasp, gain;
+    uint8_t div, flutter, fuzz, nasal, rise, perc;
+} buzz_t;
+enum { BZ_SOFT, BZ_MEDIUM, BZ_HARD, BZ_PERCUSSIVE, BZ_NASAL, BZ_GRITTY, BZ_WIRY, BZ_GROWL, BZ_FLUTTER, BZ_FUZZ, BUZZES };
+static const char *const buzz_names[BUZZES] = {"SOFT", "MEDIUM", "HARD", "PERCUSSIVE", "NASAL", "GRITTY", "WIRY", "GROWL",
+                                               "FLUTTER", "FUZZ"};
+static const buzz_t buzz_styles[BUZZES] = {
+    /*  duty   bright crack  fall   rasp   gain  div flut fuzz nasal rise perc */
+    {32768, 1800, 0, 0, 0, 700, 1, 0, 0, 0, 5, 0},            /* SOFT: a round, woody hum */
+    {22938, 11000, 16000, 27000, 0, 810, 1, 0, 0, 0, 1, 0},   /* MEDIUM: the classic rattle */
+    {13107, 22000, 32767, 29000, 0, 1310, 1, 0, 0, 0, 0, 0},  /* HARD: a bright snarl */
+    {16384, 19000, 32767, 30500, 0, 1450, 1, 0, 0, 0, 0, 1},  /* PERCUSSIVE: a short, pitched tick per stroke */
+    {6554, 21000, 8000, 26000, 0, 2600, 1, 0, 0, 1, 1, 0},    /* NASAL: thin and in the nose */
+    {19661, 16000, 20000, 28000, 14000, 970, 1, 0, 0, 0, 1, 0},   /* GRITTY: a rasp, never quite even */
+    {3932, 30000, 12000, 31600, 0, 3200, 1, 0, 0, 0, 1, 0},   /* WIRY: a metal sizzle, long */
+    {19661, 8000, 20000, 28000, 0, 940, 2, 0, 0, 0, 2, 0},    /* GROWL: every other period: an octave down */
+    {13107, 14000, 24000, 27000, 0, 1000, 1, 1, 0, 0, 1, 0},  /* FLUTTER: the dog bouncing twice a period */
+    {16384, 14000, 9000, 27000, 0, 900, 1, 0, 5, 0, 1, 0},    /* FUZZ: an octave fuzz */
+};
 static volatile int32_t rattle_fall = 31000;    /* RATTLE: the buzz's fall a block (Q15) */
 static volatile uint32_t lfo_inc, lfo_on_now;
 static volatile int32_t lfo_depth_q15, lfo_target, lfo_shape;
@@ -549,7 +584,8 @@ static int32_t wheel;                           /* the wheel's speed, Q15 of the
 static uint32_t crank_ph, coup_mask = 0x041u, crank_last_clk = ~0u;
 static int32_t buzz;                            /* the dog, Q15 */
 static int32_t cotton_y;                        /* the cotton's low-pass */
-static int32_t dog_lp, dog_click;
+static int32_t dog_lp, dog_lp2, dog_click, dog_perc, dog_armed = 1;
+static uint32_t dog_count;
 static uint32_t dog_rnd = 0xD06D06u, coup_rnd = 0xC0FFEEu;
 static uint32_t dog_last_ph;
 
@@ -626,8 +662,18 @@ static void rosin_block(int32_t *out, uint32_t frames)
         int32_t thr = tirant_q15 + ltir;
         int32_t over = drive - thr;
         int32_t want = over > 0 ? clampi(over * 8, 0, Q15) : 0;   /* (fully up a little past the line) */
-        if (want > buzz) buzz += (want - buzz) >> 1;
+        const buzz_t *bz = &buzz_styles[buzz_style % BUZZES];
+        if (want > buzz) buzz += (want - buzz) >> bz->rise;
         else buzz = mul15(buzz, rattle_fall);
+        if (bz->perc) {                         /* (PERCUSSIVE: one short tick as a stroke begins, whatever the RATTLE;
+                                                 * the next only once the stroke is over) */
+            uint8_t in_stroke = st > 0 || crank_push || coups == CP_OFF;
+            if (dog_armed && want > 8000 && in_stroke) { dog_perc = Q15; dog_click = Q15; dog_armed = 0; }
+            if (want < 2000 || !in_stroke || crank_ph < old_ph) dog_armed = 1;   /* (between strokes; a loose dog with
+                                                                                  * no strokes: a tick each turn) */
+            dog_perc = mul15(dog_perc, 31430);  /* (about 40 ms to -40 dB) */
+            if (buzz > dog_perc) buzz = dog_perc;
+        }
         if (!crank_on && wheel < 8000) buzz = mul15(buzz, 20000);
         buzz_pub = buzz;
 
@@ -670,10 +716,10 @@ static void rosin_block(int32_t *out, uint32_t frames)
         /* the dog's sound: the trompette's own period, slapped */
         uint32_t tinc = vb[2 + DR_TROMP].inc[0];
         int32_t blvl = drone_target[DR_TROMP] >= 0 ? mul15(mul15(buzz, drone_lvl[DR_TROMP]), speak) : 0;
-        int32_t dog = dog_q15;
-        uint32_t duty = 0x80000000u - (uint32_t)dog * 49152u;    /* (DOG: a narrower slap, more snarl) */
-        int32_t dlk = clampi(9000 + (dog >> 1) + (buzz >> 2), 0, 30000);   /* (its brightness, Q15) */
-        int32_t click_fall = 26000 + (dog >> 3);
+        uint32_t duty = (uint32_t)bz->duty << 16;
+        int32_t dlk = clampi(bz->bright + (buzz >> 3), 0, 31000);   /* (its brightness, Q15: the harder up, the brighter) */
+        int32_t click_fall = bz->crack_fall, crack_amt = bz->crack, rasp = bz->rasp, bgain = bz->gain;
+        uint32_t ddiv = bz->div ? bz->div : 1u;
 
         int32_t rsize = rev_size_q15, rmix = rev_mix_q15;
         int32_t rfb = 22938 + (int32_t)(((int64_t)rsize * 8520) >> 15);
@@ -696,14 +742,32 @@ static void rosin_block(int32_t *out, uint32_t frames)
             sum = cotton_y;
             /* the dog: a slap of the bridge each period of the trompette (a narrow pulse and a crack of wood) */
             if (blvl > 0) {
+                uint32_t prev = dog_last_ph;
                 dog_last_ph += tinc;
-                if (dog_last_ph < tinc) dog_click = Q15;
-                int32_t pulse = dog_last_ph < duty ? 26000 : -26000;
-                int32_t crack = mul15(((int32_t)rnd_next(&dog_rnd) - 32768), dog_click);
+                int32_t nz = (int32_t)rnd_next(&dog_rnd) - 32768;
+                if (dog_last_ph < prev) {       /* a new period of the trompette */
+                    dog_count++;
+                    if (dog_count % ddiv == 0u) dog_click = Q15;
+                    if (rasp) dog_last_ph += (uint32_t)(nz * (rasp >> 3));   /* (GRITTY: the slap early or late) */
+                }
+                if (bz->flutter && prev < 0x80000000u && dog_last_ph >= 0x80000000u) dog_click = 16000;
+                /* the pulse, over DIV periods: the bridge is up for the first DUTY of them */
+                uint32_t ph = ddiv > 1u ? (dog_count & 1u) << 31 | dog_last_ph >> 1 : dog_last_ph;   /* (DIV 2: over two periods) */
+                int32_t pulse = ph < duty ? 26000 : -26000;
+                if (bz->flutter && ph >= 0x80000000u && ph - 0x80000000u < duty / 2u) pulse = 16000;   /* (the bounce) */
+                if (bz->fuzz) {                 /* (FUZZ: a triangle folded up an octave, the slaps on top of it) */
+                    int32_t tri = (int32_t)(ph >> 16) - 32768;
+                    tri = (tri < 0 ? -tri : tri) * 2 - 32768;
+                    pulse = (pulse >> 3) + tri;
+                }
+                int32_t x = pulse + mul15(mul15(nz, dog_click), crack_amt) + mul15(nz, rasp);
                 dog_click = mul15(dog_click, click_fall);
-                dog_lp += mul15(pulse + crack - dog_lp, dlk);
-                sum += mul15(dog_lp, blvl) * 4;     /* (a dog is loud: it is meant to cut through) */
-            } else dog_lp -= dog_lp >> 6;
+                dog_lp += mul15(x - dog_lp, dlk);
+                int32_t y = dog_lp;
+                if (bz->nasal) { dog_lp2 += mul15(dog_lp - dog_lp2, 2500); y = (dog_lp - dog_lp2) * 3 / 2; }
+                if (bz->fuzz) y = softq(y * bz->fuzz) * 4 / 5;
+                sum += mul15(y, blvl) * bgain >> 8;   /* (a dog is loud: it is meant to cut through) */
+            } else { dog_lp -= dog_lp >> 6; dog_lp2 -= dog_lp2 >> 6; }
             /* the keys' knock: a short burst of noise, filtered to a wooden tock */
             if (kl > 8) {
                 int32_t nz = (int32_t)rnd_next(&knock_rnd) - 32768;

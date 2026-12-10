@@ -6,7 +6,7 @@
  *   HOME  TYPE (6 kinds of hurdy-gurdy), TUNING (each type's own), COUPS (the wrist's strokes in each turn), A TURN
  *         (how many beats a turn of the crank takes)
  *   EDIT  four pages (EDIT again, or SELECT): MELODY (ENGINE, two of its own, CHANTERELLES), DRONES (ENGINE, two of its
- *         own, COTTON), DOG (TIRANT, DOG, RATTLE, STROKE), STRINGS (GROS, PETIT, MOUCHE, TROMPETTE: on the wheel or
+ *         own, COTTON), DOG (TIRANT, BUZZ, RATTLE, STROKE), STRINGS (GROS, PETIT, MOUCHE, TROMPETTE: on the wheel or
  *         lifted off it)
  *   ENV   the melody: ATTACK, RELEASE, KEYS (their knock), LET GO (OPEN, HOLD, STOP)
  *   FX    SPACE, REVERB, ECHO TIME, ECHO
@@ -111,16 +111,16 @@ typedef struct {
 typedef struct {
     const char *name, *from;
     uint16_t steps;                             /* the keyboard: 0xFFF chromatic, or a diatonic scale */
-    uint8_t coups, tirant, stroke, dog, rattle, crank, pure;
+    uint8_t coups, tirant, stroke, buzz, rattle, crank, pure;
 } type_t;
 enum { T_VIELLE, T_TEKERO, T_ZANFONA, T_LIRA, T_ORGANISTRUM, T_MODERN, TYPES };
 static const type_t types[TYPES] = {
-    {"VIELLE", "FRANCE", 0xfffu, CP_TWO, 50, 60, 40, 50, 4, 1},
-    {"TEKERO", "HUNGARY", 0xfffu, CP_CHATTER, 30, 70, 70, 40, 4, 1},
-    {"ZANFONA", "GALICIA", 0xfffu, CP_SWING, 45, 60, 50, 56, 4, 1},
-    {"LIRA", "UKRAINE", 0xab5u, CP_OFF, 100, 20, 30, 20, 4, 1},
-    {"ORGANISTRUM", "SANTIAGO", 0xab5u, CP_OFF, 100, 10, 20, 20, 2, 1},
-    {"MODERN", "ELECTRIC", 0xfffu, CP_FOUR, 40, 66, 66, 46, 4, 0},
+    {"VIELLE", "FRANCE", 0xfffu, CP_TWO, 50, 60, BZ_MEDIUM, 50, 4, 1},
+    {"TEKERO", "HUNGARY", 0xfffu, CP_CHATTER, 30, 70, BZ_HARD, 40, 4, 1},
+    {"ZANFONA", "GALICIA", 0xfffu, CP_SWING, 45, 60, BZ_GRITTY, 56, 4, 1},
+    {"LIRA", "UKRAINE", 0xab5u, CP_OFF, 100, 20, BZ_SOFT, 20, 4, 1},
+    {"ORGANISTRUM", "SANTIAGO", 0xab5u, CP_OFF, 100, 10, BZ_SOFT, 20, 2, 1},
+    {"MODERN", "ELECTRIC", 0xfffu, CP_FOUR, 40, 66, BZ_FUZZ, 46, 4, 0},
 };
 #define TUNINGS 12u
 static const tuning_t tunings[TUNINGS] = {
@@ -210,7 +210,7 @@ static const pdef_t pdef[NPARAM] = {
     {0, TYPES - 1, 1}, {0, 2, 1}, {0, COUPS - 1, 1}, {0, CRANKS - 1, 1},
     {0, ENGINES - 1, 1}, {0, ENGINES - 1, 1}, {0, 100, 2}, {0, 100, 2}, {0, 100, 2}, {0, 100, 2},
     {0, CHANTERS - 1, 1}, {0, 100, 2},
-    {0, 100, 2}, {0, 100, 2}, {0, 100, 2}, {0, 100, 2},
+    {0, 100, 2}, {0, BUZZES - 1, 1}, {0, 100, 2}, {0, 100, 2},
     {0, 100, 2}, {0, 100, 2}, {0, 100, 2}, {0, 100, 2},
     {0, 100, 2}, {0, 100, 2}, {0, 100, 2}, {0, LET_GOS - 1, 1},
     {0, 100, 2}, {0, 100, 2}, {0, ECHO_TIMES - 1, 1}, {0, 100, 2},
@@ -226,7 +226,7 @@ static const uint8_t defaults[NPARAM] = {
     T_VIELLE, 0, CP_TWO, 4,
     E_FRICTION, E_FRICTION, 44, 30, 30, 20,
     CH_UNISON, 30,
-    50, 40, 30, 60,
+    50, BZ_MEDIUM, 30, 60,
     60, 66, 56, 52,
     10, 30, 30, LG_OPEN,
     40, 24, 3, 0,
@@ -256,7 +256,7 @@ static const uint8_t factory_diff[FACTORY][44] = {
     {PR_TYPE, T_VIELLE, PR_TUNING, 0, PR_COTTON, 80, PR_TIMBRE, 20, PR_COLOUR, 50, PR_COUPS, CP_OFF, PR_ECHO, 30,
      PR_ECHO_TIME, 4, PR_SPACE, 70, PR_REVERB, 36, PR_GROS, 80, PR_PETIT, 80, PR_MOUCHE, 80, PR_TROMP, 80, 0xFF},
     {PR_TYPE, T_MODERN, PR_TUNING, 0, PR_ENG, E_PHASE, PR_TIMBRE, 70, PR_COLOUR, 60, PR_ENG + 1, E_FM, PR_TIMBRE + 1, 30,
-     PR_COLOUR + 1, 30, PR_DOG, 90, PR_ECHO, 26, PR_ECHO_TIME, 1, PR_LFO_ON, 1, PR_LFO_TGT, LT_TIRANT, PR_LFO_RATE, 20,
+     PR_COLOUR + 1, 30, PR_DOG, BZ_FUZZ, PR_ECHO, 26, PR_ECHO_TIME, 1, PR_LFO_ON, 1, PR_LFO_TGT, LT_TIRANT, PR_LFO_RATE, 20,
      PR_LFO_DEPTH, 40, 0xFF},
 };
 
@@ -293,7 +293,7 @@ static void tuning_into(patch_t *p, uint8_t type, uint8_t k, uint8_t whole)
     p->v[PR_COUPS] = ty->coups;
     p->v[PR_TIRANT] = ty->tirant;
     p->v[PR_STROKE] = ty->stroke;
-    p->v[PR_DOG] = ty->dog;
+    p->v[PR_DOG] = ty->buzz;
     p->v[PR_RATTLE] = ty->rattle;
     p->v[PR_CRANK] = ty->crank;
 }
@@ -432,7 +432,7 @@ static void sound_publish(void)
     coups = pat.v[PR_COUPS];
     stroke_q15 = pat.v[PR_STROKE] * 327;
     tirant_q15 = tirant_q(pat.v[PR_TIRANT]);
-    dog_q15 = pat.v[PR_DOG] * 327;
+    buzz_style = pat.v[PR_DOG];
     rattle_fall = (int32_t)(fall_q24[pat.v[PR_RATTLE] * 60u / 100u] >> 9);
     lfo_inc = lfo_mhz() * 97392u / 1000u;
     lfo_on_now = pat.v[PR_LFO_ON];
@@ -649,7 +649,7 @@ static void midi_cc(uint32_t n, uint32_t v)
     if (n == 1u) { pat.v[PR_LFO_DEPTH] = (uint8_t)(v * 100u / 127u); if (v) pat.v[PR_LFO_ON] = 1; }   /* the mod wheel */
     if (n == 20u) pat.v[PR_TIRANT] = (uint8_t)(v * 100u / 127u);
     if (n == 21u) pat.v[PR_STROKE] = (uint8_t)(v * 100u / 127u);
-    if (n == 22u) pat.v[PR_DOG] = (uint8_t)(v * 100u / 127u);
+    if (n == 22u) pat.v[PR_DOG] = (uint8_t)(v * BUZZES / 128u);                  /* CC 22: the BUZZ */
     if (n == 23u) pat.v[PR_COTTON] = (uint8_t)(v * 100u / 127u);
     if (n == 80u && (v >= 64u) != crank_on) crank_set(v >= 64u);                 /* CC 80: the crank */
     if (n == 81u) crank_push = v >= 64u;                                          /* CC 81: the wrist pushes */
@@ -838,6 +838,7 @@ static void fmt_param(char *b, uint8_t id)
     case PR_TYPE: put_str(b, types[v % TYPES].name); return;
     case PR_TUNING: put_str(b, tuning_now()->name); return;
     case PR_COUPS: put_str(b, coups_names[v % COUPS]); return;
+    case PR_DOG: put_str(b, buzz_names[v % BUZZES]); return;
     case PR_CRANK: put_str(b, crank_names[v % CRANKS]); return;
     case PR_ENG: case PR_ENG + 1: put_str(b, engine_names[v % ENGINES]); return;
     case PR_COLOUR: case PR_COLOUR + 1:
@@ -876,7 +877,7 @@ static const char *param_label(uint8_t id)
     case PR_CHANTER2: return "CHANTER";
     case PR_COTTON: return "COTTON";
     case PR_TIRANT: return "TIRANT";
-    case PR_DOG: return "DOG";
+    case PR_DOG: return "BUZZ";
     case PR_RATTLE: return "RATTLE";
     case PR_STROKE: return "STROKE";
     case PR_GROS: return "GROS";
@@ -1040,7 +1041,23 @@ static void draw_dog_pic(void)
     for (int32_t x = 0; x < W; x += 4) cv_rect(x, ty, 2, 1, C_AMBER);
     if (crank_on || wheel_pub) cv_rect((int32_t)((uint64_t)crank_ph_pub * (uint32_t)W >> 32), top, 1, base - top, C_SKY);
     cv_text(0, 0, &UI_SMALL, drone_target[DR_TROMP] < 0 ? "THIS TYPE HAS NO TROMPETTE" : "ONE TURN OF THE CRANK", drone_target[DR_TROMP] < 0 ? C_RED : C_OFF, C_BG);
-    if (buzz_pub > 3000) cv_text(W - text_w(&UI_SMALL, "BZZ"), 0, &UI_SMALL, "BZZ", C_DOG, C_BG);
+    /* the BUZZ's shape, top right: two periods of the trompette (GROWL: its slap every other one), red while it buzzes */
+    const buzz_t *bz = &buzz_styles[pat.v[PR_DOG] % BUZZES];
+    uint32_t div = bz->div ? bz->div : 1u, duty = (uint32_t)bz->duty << 16;
+    int32_t bw = 44, bx = W - bw, bp = 0;
+    uint16_t bc = buzz_pub > 3000 ? C_DOG : C_AMBER_DIM;
+    for (int32_t x = 0; x < bw; x++) {
+        uint32_t per = (uint32_t)x * 2u * 4096u / (uint32_t)bw, k = per >> 12;   /* (which period, and how far into it) */
+        uint32_t f = (per & 4095u) << 20, ph = div > 1u ? (k % div) * (0xFFFFFFFFu / div) + f / div : f;
+        int32_t v = ph < duty ? 4 : -4;
+        if (bz->flutter && ph >= 0x80000000u && ph - 0x80000000u < duty / 2u) v = 2;
+        if (bz->fuzz) { int32_t t = (int32_t)(ph >> 16) - 32768; t = (t < 0 ? -t : t) * 2 - 32768; v = t * 4 / 32768; }
+        if (bz->perc && x > bw / 2) v = v / 3;
+        if (bz->rasp && (x * 7 % 5) == 0) v += x % 2 ? 1 : -1;
+        int32_t y = 5 - v;
+        if (x) cv_line(bx + x - 1, bp, bx + x, y, bc);
+        bp = y;
+    }
 }
 static void draw_strings_pic(void)
 {
