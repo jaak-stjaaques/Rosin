@@ -10,6 +10,8 @@
 - The EDIT DOG page draws the BUZZ's shape, top right, red while the dog buzzes.
 - **The trompette is quieter**: its dog about 6 dB down, and its string starts at 44% (60% before). Turn TROMP up on
   EDIT STRINGS for more.
+- **STROKE as an LFO TARGET**: the wrist striking harder and softer by itself, the dog waking on some strokes and not on
+  others (with STROKE at 0, the LFO alone makes them).
 - **EDIT TUNING**, a fifth EDIT page: each drone string's note (GROS, PETIT, MOUCHE, TROMP), a semitone at a time, from
   three octaves under the tonic to an octave over it. The row names the interval (TONIC, 5TH, 4TH, 3RD, MIN 3RD); the
   picture shows the strings on a line of pitches, with a ring where the TUNING had a string you moved. A TUNING on HOME
@@ -17,7 +19,7 @@
 - Each TYPE brings its own BUZZ: VIELLE MEDIUM, TEKERO HARD, ZANFONA GRITTY, MODERN FUZZ.
 - CC 22 chooses the BUZZ.
 - The sound check: every BUZZ heard and under the ceiling, their levels within a few dB; PERCUSSIVE shorter than
-  MEDIUM; EDIT TUNING moves a drone.
+  MEDIUM; the LFO on STROKE wakes the dog; EDIT TUNING moves a drone.
 
 ## 0.0.1
 

@@ -113,8 +113,8 @@ static const uint8_t coups_at[COUPS][CP_MAX * 2] = {   /* (position, accent) pai
     {0},                                        /* (RANDOM: drawn anew each turn from the 24ths of SIX) */
 };
 
-enum { LT_VIBRATO, LT_TIMBRE, LT_CRANK, LT_TIRANT, LT_DRONES, LFO_TARGETS };
-static const char *const lfo_target_names[LFO_TARGETS] = {"VIBRATO", "TIMBRE", "CRANK", "TIRANT", "DRONES"};
+enum { LT_VIBRATO, LT_TIMBRE, LT_CRANK, LT_TIRANT, LT_STROKE, LT_DRONES, LFO_TARGETS };
+static const char *const lfo_target_names[LFO_TARGETS] = {"VIBRATO", "TIMBRE", "CRANK", "TIRANT", "STROKE", "DRONES"};
 enum { LS_SINE, LS_TRIANGLE, LS_SQUARE, LS_RANDOM, LFO_SHAPES };
 static const char *const lfo_shape_names[LFO_SHAPES] = {"SINE", "TRIANGLE", "SQUARE", "RANDOM"};
 
@@ -614,12 +614,13 @@ static void rosin_block(int32_t *out, uint32_t frames)
         lfo_ph += lfo_inc * n;
         lfo_ph_pub = lfo_ph;
         int32_t lfo = lfo_on_now ? mul15(lfo_value(lfo_ph), lfo_depth_q15) : 0;
-        int32_t vib = 0, tim = 0, dtrem = Q15, lcrank = 0, ltir = 0;
+        int32_t vib = 0, tim = 0, dtrem = Q15, lcrank = 0, ltir = 0, lstroke = 0;
         switch (lfo_target) {
         case LT_VIBRATO: vib = (lfo * 128) >> 15; break;         /* (half a semitone either way: the keys shaken) */
         case LT_TIMBRE: tim = lfo >> 1; break;
         case LT_CRANK: lcrank = lfo >> 2; break;                  /* (the hand faster and slower: up to +-25 %) */
         case LT_TIRANT: ltir = lfo >> 1; break;
+        case LT_STROKE: lstroke = lfo; break;                     /* (the wrist harder and softer: +-100 % of STROKE) */
         default: dtrem = clampi(Q15 - ((lfo_depth_q15 - lfo) >> 1), 0, Q15); break;
         }
 
@@ -628,7 +629,8 @@ static void rosin_block(int32_t *out, uint32_t frames)
         else { wheel -= spin_down + (wheel >> 11); if (wheel < 0) wheel = 0; }   /* (it coasts: about a second) */
         uint32_t old_ph = crank_ph;
         int32_t st = stroke_at(crank_ph, coups, coup_mask);
-        int32_t jump = mul15(st, stroke_q15 * 9 / 10 * 2);      /* (STROKE: the wheel up to +180 %) */
+        int32_t stroke = clampi(stroke_q15 + lstroke, 0, Q15);
+        int32_t jump = mul15(st, stroke * 9 / 10 * 2);          /* (STROKE: the wheel up to +180 %) */
         if (crank_push && crank_on) jump = 58982;              /* (SEL held: the wrist pushes as hard as it can) */
         int32_t hand = Q15 + (sinq(crank_ph) >> 5) + lcrank;    /* (a hand is never quite even: 3 % each turn) */
         int32_t drive = mul15(wheel, hand + jump);

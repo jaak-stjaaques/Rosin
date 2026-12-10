@@ -239,7 +239,8 @@ tempo) and **ECHO**: how much, and the more, the more repeats. They run in paral
 
 **TARGET**: **VIBRATO** (the keys shaken: half a semitone at most), **TIMBRE** (both engines' knob 2), **CRANK** (the hand
 speeding up and slowing down: the strings swell and the dog wakes on the fast parts), **TIRANT** (the dog's peg
-tightening and loosening: the buzz comes and goes by itself), **DRONES** (their level swells and fades). **RATE**
+tightening and loosening: the buzz comes and goes by itself), **STROKE** (the wrist striking harder and softer: the
+strokes swell and fade, waking the dog on some and not on others; with STROKE at 0, the LFO alone makes them), **DRONES** (their level swells and fades). **RATE**
 0.02–10 Hz, **DEPTH**, **SHAPE** (SINE, TRIANGLE, SQUARE, RANDOM). LFO again: on / off.
 
 ## ARP

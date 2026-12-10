@@ -12,6 +12,7 @@
   BUZZ      every BUZZ style heard with the dog loose, under the ceiling; PERCUSSIVE shorter than MEDIUM
   DOG       TIRANT loose: the dog buzzes all the time (much more top than with TIRANT tight); with strokes (TWO), the
             buzz comes and goes with them; holding SEL (the wrist pushes) makes it buzz with the TIRANT tight
+  LFO       the LFO on STROKE wakes the dog with STROKE at 0
   TUNING    EDIT TUNING retunes a drone string: the gros bourdon from G2 up an octave
   SOUNDS    every factory sound, the crank turning: a phrase of notes. LEVEL (RMS while it plays), PEAK, DC
   WORST     everything up: all strings, the dog loose and hard, the space, the echo, the LFO; a fast arp
@@ -184,6 +185,17 @@ def buzz():
     check(p < m * 0.6, f"PERCUSSIVE: the buzz lasts {p * 5} ms a second, MEDIUM {m * 5} ms (RATTLE long, ONE stroke a turn)")
 
 
+def lfo_stroke():
+    print("LFO STROKE")
+    # STROKE at 0, the TIRANT tight-ish: no buzz; the LFO on STROKE (slow, deep): the strokes come and go, the dog with them
+    base = ["300 btn 6", f"320 enc {E_SEL} 2", f"340 enc {K4} -50", f"360 enc {K1} 10"]
+    off = run("lfo_stroke_off", base + ["700 btn 3"], 6000)
+    on = run("lfo_stroke_on", base + ["400 btn 5", "420 btn 5", f"440 enc {K1} 4", f"460 enc {K2} -10", f"480 enc {K3} 50",
+                                      "700 btn 3"], 6000)
+    d = rms([x - y for x, y in zip(seg(on, 1.5, 5.5), seg(off, 1.5, 5.5))])
+    check(d > 300, f"LFO on STROKE (STROKE 0): the wrist strikes by itself, the dog wakes (it adds RMS {d:.0f})")
+
+
 def tuning():
     print("TUNING")
     # only the gros bourdon (G2 on a vielle in G/C), the melody lifted, PURE off; then EDIT TUNING: GROS up 12 semitones
@@ -277,6 +289,7 @@ pitch()
 open_string()
 dog()
 buzz()
+lfo_stroke()
 tuning()
 sounds()
 worst()

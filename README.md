@@ -35,7 +35,7 @@ the wheel grip, and the strings sing.
   phase distortion), **FORMANT**, **SWARM**, **FM**.
 - **The scale comes last, and can be switched off**: 49 scales (the first, TYPE'S OWN, is the type's keyboard). PURE,
   CONCERT.
-- A reverb from a room to a church and a tempo echo; an LFO (VIBRATO, TIMBRE, CRANK, TIRANT, DRONES); the ARP (LATCH:
+- A reverb from a room to a church and a tempo echo; an LFO (VIBRATO, TIMBRE, CRANK, TIRANT, STROKE, DRONES); the ARP (LATCH:
   hold ARP); a 32-step SEQ with 4 lanes of recorded knob moves; 8 sounds and 8 USER slots. Every button does what it
   says; one page each.
 - **Dinghy inside**: MIDI clock sync, MIDI in and out, USB audio, FM‑1 Mirror, the backup page.
