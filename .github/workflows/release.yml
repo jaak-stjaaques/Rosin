@@ -72,6 +72,17 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "latest build of $GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build
 
+      - name: A test build by hand of another branch (workflow_dispatch) on the branch `build-BRANCH`, to try before a merge
+        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref != 'refs/heads/main'
+        run: |
+          V=$(sed -n 's/^VERSION = "\([^"]*\)".*/\1/p' tools/build.py)
+          mkdir -p latest && cp build/rosin.fwsc "latest/rosin_$V.fwsc"
+          cd latest
+          git init -q -b "build-$GITHUB_REF_NAME"
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "test build of $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "build-$GITHUB_REF_NAME"
+
       - uses: actions/upload-artifact@v4
         with:
           name: rosin-fwsc
