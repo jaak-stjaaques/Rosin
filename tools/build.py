@@ -63,7 +63,7 @@ SCREEN_NAME = "ROSIN"               # the update loader's screen (FM-1, ldr_scre
 SCREEN_COLOUR = 0xECC7              # the amber, #EC9838
 FM1_PRODUCT = "FM-1_462097"         # ROSIN keeps this identity across releases
 PRODUCT = FM1_PRODUCT
-VERSION = "0.0.1"                   # APP_VER (a release build: --release X.Y)
+VERSION = "0.0.2"                   # APP_VER (a release build: --release X.Y)
 # ROSIN's versions count up in the last place: 0.0.1, 0.0.2 ... The `build` branch keeps rosin_VERSION.fwsc.
 
 

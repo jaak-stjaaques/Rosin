@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.0.2
+
+- **BUZZ**: the dog's sound, ten styles (EDIT DOG, knob 2, where DOG was): **SOFT** (a round, woody hum that swells
+  in), **MEDIUM** (the classic rattle), **HARD** (a bright snarl), **PERCUSSIVE** (a short, pitched tick as each stroke
+  begins, whatever the RATTLE), **NASAL** (thin, like a kazoo), **GRITTY** (a rasp, never quite even), **WIRY** (a metal
+  sizzle), **GROWL** (an octave down), **FLUTTER** (the dog bouncing twice a period), **FUZZ** (an octave fuzz). Every one
+  is pitched at the trompette: none is a drum. Their levels are matched.
+- The EDIT DOG page draws the BUZZ's shape, top right, red while the dog buzzes.
+- **The trompette is quieter**: its dog about 6 dB down, and its string starts at 44% (60% before). Turn TROMP up on
+  EDIT STRINGS for more.
+- **STROKE as an LFO TARGET**: the wrist striking harder and softer by itself, the dog waking on some strokes and not on
+  others (with STROKE at 0, the LFO alone makes them).
+- **EDIT TUNING**, a fifth EDIT page: each drone string's note (GROS, PETIT, MOUCHE, TROMP), a semitone at a time, from
+  three octaves under the tonic to an octave over it. The row names the interval (TONIC, 5TH, 4TH, 3RD, MIN 3RD); the
+  picture shows the strings on a line of pitches, with a ring where the TUNING had a string you moved. A TUNING on HOME
+  sets them all back. The sounds saved in USER slots by a 0.0.1 build start fresh (their layout changed).
+- Each TYPE brings its own BUZZ: VIELLE MEDIUM, TEKERO HARD, ZANFONA GRITTY, MODERN FUZZ.
+- CC 22 chooses the BUZZ.
+- The sound check: every BUZZ heard and under the ceiling, their levels within a few dB; PERCUSSIVE shorter than
+  MEDIUM; the LFO on STROKE wakes the dog; EDIT TUNING moves a drone.
+
 ## 0.0.1
 
 The first ROSIN, on Dinghy (taken from SKIRL 0.0.2's platform): a synth played like a hurdy-gurdy, not sounding like

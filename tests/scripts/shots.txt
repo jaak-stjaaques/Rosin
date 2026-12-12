@@ -1,5 +1,5 @@
 # The screenshots of docs/screenshots and the hub card: tests/run_host.sh tests/scripts/shots.txt (ROSIN)
-# boot 900, home (still) 1200, home 3150, melody 3700, drones 4100, dog 4520, strings 4950, env 5400, fx 5800, lfo 6400,
+# boot 900, home (still) 1200, home 3150, melody 3700, drones 4100, dog 4520, strings 4950, tuning 5090, env 5400, fx 5800, lfo 6400,
 # arp 7600, seq (notes and motion) 14000, glo 14400, glo 2 14700
 # buttons: 0 OCT- 1 OCT+ 2 FX 3 SEL 4 ENV 5 LFO 6 EDIT 7 GLO 8 HOME 9 SAVE 10 ARP 11 SEQ 12 PLAY 13 REC
 # encoders: 0 SELECT 1 ALGORITHM 2..5 KNOB1..4 6 PRESETS
@@ -23,6 +23,10 @@
 4600 btn 6
 4950 shot
 5000 keys 0
+5020 btn 6
+5040 enc 2 -2
+5060 enc 5 2
+5090 shot
 5100 btn 4
 5400 shot
 5500 btn 2
