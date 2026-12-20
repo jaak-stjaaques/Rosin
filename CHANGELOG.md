@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.3
+
+- The boot screen: the line under the name is gone; only the logo, ROSIN and the version remain (the screenshots,
+  the README and the Firmware Hub card with it).
+
 ## 0.0.2
 
 - **BUZZ**: the dog's sound, ten styles (EDIT DOG, knob 2, where DOG was): **SOFT** (a round, woody hum that swells
